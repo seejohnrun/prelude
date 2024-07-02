@@ -214,4 +214,35 @@ describe Prelude do
     expect(records.map { |record| record.foo(:arg2) }).to eq([:arg2]*4)
     expect(call_counts).to eq(arg1: 1, arg2: 1)
   end
+
+  it 'should allow preloads on subsets of existing wraps' do
+    foo_call_count = 0
+    number_call_count = 0
+    klass = Class.new do
+      include Prelude::Preloadable
+
+      define_prelude(:foo) do |records|
+        foo_call_count += 1
+        records.index_with("bar")
+      end
+
+      define_prelude(:number) do |records|
+        number_call_count += 1
+        Hash.new { |h, k| h[k] = 42 } # answer is always 42
+      end
+    end
+
+    records = Prelude.wrap(4.times.map { klass.new })
+    expect(foo_call_count).to eq(0)
+    expect(number_call_count).to eq(0)
+
+    Prelude.preload_with_temporary_wrap([records[0], records[-1]], :foo)
+    expect(foo_call_count).to eq(1)
+    expect(number_call_count).to eq(0)
+    expect(records[1].preloaded_values).to eq({})
+
+    expect(records.map(&:number)).to eq([42]*4)
+    expect(foo_call_count).to eq(1)
+    expect(number_call_count).to eq(1)
+  end
 end
