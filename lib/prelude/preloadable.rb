@@ -5,7 +5,7 @@ module Prelude
   module Preloadable
     extend ActiveSupport::Concern
 
-    attr_writer :prelude_preloader
+    attr_accessor :prelude_preloader
 
     def preloaded_values
       @preloaded_values ||= {}
@@ -36,11 +36,11 @@ module Prelude
           key = [name, args]
           return preloaded_values[key] if preloaded_values.key?(key)
 
-          unless @prelude_preloader
-            @prelude_preloader = Preloader.new([self])
+          unless self.prelude_preloader
+            self.prelude_preloader = Preloader.new([self])
           end
 
-          @prelude_preloader.fetch(name, *args)
+          self.prelude_preloader.fetch(name, *args)
           preloaded_values[key]
         end
       end
