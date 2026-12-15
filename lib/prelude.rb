@@ -1,7 +1,8 @@
+require 'active_support'
 require_relative 'prelude/version'
+require_relative 'prelude/batch'
 require_relative 'prelude/preloadable'
 require_relative 'prelude/enumerator'
-require 'active_support'
 
 module Prelude
   def self.wrap(records)

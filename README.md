@@ -97,6 +97,43 @@ posts.each.with_prelude do |post|
 end
 ```
 
+### Sharing a batch across classes
+
+The first call to a method loads it for the entire wrapped collection.
+Every class must declare the method and accept the same arguments.
+Inherited declarations batch together. Overrides and unrelated declarations
+run separately, each with its own records.
+To share one fetch across separate declarations, pass the **same callable
+object** to each:
+
+``` ruby
+AUTHORS = Prelude::Batch.new do |ids|
+  User.where(id: ids).index_by(&:id)
+end
+
+class Post < ActiveRecord::Base
+  define_prelude(:author, batch: AUTHORS) { |post| post.author_id }
+end
+
+class Comment < ActiveRecord::Base
+  define_prelude(:author, batch: AUTHORS) { |comment| comment.user_id }
+end
+
+Prelude.preload([post, comment], :author)
+```
+
+With `batch:`, the declaration block transforms **one record** into an input.
+Method arguments pass through to the batch unchanged.
+Inputs can be IDs, composite keys, or other values. Different records can
+produce the same input. Prelude passes those duplicates through and caches
+the result on each record. Deduplicate in the batch or underlying query if
+needed. Without a transformation, the batch receives the records themselves.
+
+The batch implements `call(inputs, *args)` and returns a hash keyed by input.
+Missing keys follow the hash's default (normally `nil`). Sharing is limited
+to one preloader, method name and set of arguments. Pass context such as the
+current user as an argument when it affects the result.
+
 ### Single elements
 
 A lot of times in our apps we end up writing a batch version of something, and

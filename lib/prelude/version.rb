@@ -1,3 +1,3 @@
 module Prelude
-  VERSION = [0, 0, 5].join('.')
+  VERSION = [0, 0, 6].join('.')
 end
