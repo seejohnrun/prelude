@@ -17,7 +17,7 @@ module Prelude
     end
 
     class_methods do
-      # Mapping of field name to block for resolving a given preloader
+      # Mapping of field name to its preload declaration
       def prelude_methods
         @prelude_methods ||= {}
       end
@@ -29,8 +29,8 @@ module Prelude
       end
 
       # Define how to preload a given method
-      def define_prelude(name, &blk)
-        prelude_methods[name] = Prelude::Method.new(&blk)
+      def define_prelude(name, batch: nil, &blk)
+        prelude_methods[name] = Prelude::Method.new(batch: batch, &blk)
 
         define_method(name) do |*args|
           key = [name, args]
